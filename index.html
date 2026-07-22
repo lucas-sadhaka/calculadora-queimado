@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCQ Interativa + Reposição no Grande Queimado — ATLS 11ª ed.</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1c2733; --muted:#5b6b7c;
+    --blue:#1f3864; --blue2:#2e5e8c; --burn:#e2582a; --burn-soft:#fbe3d9;
+    --skin:#e8eef4; --skin-line:#b9c6d2; --green:#1f6b3a; --amber:#8a6100; --amber-bg:#fdf3d7;
+    --red:#9a1b1b; --red-bg:#fbe4e4;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI', system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); padding:18px;}
+  header{max-width:1180px; margin:0 auto 16px; background:var(--blue); color:#fff; border-radius:14px; padding:20px 26px;}
+  header h1{font-size:1.35rem; font-weight:700;}
+  header p{opacity:.85; font-size:.9rem; margin-top:4px;}
+  .wrap{max-width:1180px; margin:0 auto; display:grid; grid-template-columns: 1.25fr 1fr; gap:16px;}
+  @media(max-width:960px){ .wrap{grid-template-columns:1fr;} }
+  .card{background:var(--card); border-radius:14px; padding:20px 22px; box-shadow:0 1px 4px rgba(20,40,70,.08);}
+  .card h2{font-size:1.02rem; color:var(--blue); margin-bottom:4px;}
+  .card .sub{font-size:.8rem; color:var(--muted); margin-bottom:14px;}
+
+  /* ---- bonecos ---- */
+  .bodies{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .bodyBox{text-align:center;}
+  .bodyBox .lbl{font-size:.8rem; font-weight:700; color:var(--blue2); margin-bottom:2px;}
+  .bodyBox .hint{font-size:.68rem; color:var(--muted); margin-bottom:4px;}
+  svg{width:230px; height:auto; max-width:44vw;}
+  .reg{fill:var(--skin); stroke:var(--skin-line); stroke-width:1.5; cursor:pointer; transition:fill .12s;}
+  .reg:hover{fill:#d3e2ef;}
+  .reg.sel{fill:var(--burn); stroke:#a33a17;}
+  .reg.sel:hover{fill:#c94a20;}
+  .pct{font-size:9.5px; fill:#54677a; pointer-events:none; font-weight:600;}
+  .pct.on{fill:#fff;}
+  .sideTag{font-size:10px; fill:#8496a8; pointer-events:none; font-weight:700;}
+
+  .totalBar{display:flex; align-items:center; gap:14px; margin-top:14px; flex-wrap:wrap;}
+  .totalNum{background:var(--blue); color:#fff; border-radius:12px; padding:10px 18px; text-align:center;}
+  .totalNum b{font-size:1.7rem;}
+  .totalNum span{display:block; font-size:.68rem; opacity:.8;}
+  button{border:none; border-radius:9px; padding:9px 14px; font-size:.82rem; font-weight:600; cursor:pointer;}
+  .btnJoao{background:var(--burn); color:#fff;}
+  .btnJoao:hover{background:#c94a20;}
+  .btnClear{background:#e4e9ee; color:var(--ink);}
+  .btnClear:hover{background:#d5dce3;}
+  .chips{margin-top:10px; font-size:.76rem; color:var(--muted); line-height:1.5;}
+  .chips b{color:var(--ink);}
+
+  /* ---- calculadora ---- */
+  .field{margin-bottom:12px;}
+  .field label{display:block; font-size:.78rem; font-weight:700; color:var(--blue2); margin-bottom:4px;}
+  .field input,.field select{width:100%; padding:9px 10px; border:1.5px solid #ccd6e0; border-radius:9px; font-size:.95rem; background:#fff;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .out{margin-top:10px; border-radius:12px; padding:14px 16px; background:#eef3f8;}
+  .out .big{font-size:1.5rem; font-weight:800; color:var(--blue);}
+  .out .lab{font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
+  .outRow{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;}
+  .miniOut{background:#eef3f8; border-radius:12px; padding:11px 14px;}
+  .miniOut .v{font-size:1.05rem; font-weight:700; color:var(--blue2);}
+  .miniOut .l{font-size:.7rem; color:var(--muted);}
+  .callout{border-radius:11px; padding:11px 14px; font-size:.8rem; line-height:1.5; margin-top:10px;}
+  .warn{background:var(--amber-bg); color:var(--amber); border-left:4px solid var(--amber);}
+  .danger{background:var(--red-bg); color:var(--red); border-left:4px solid var(--red);}
+  .ok{background:#e5f2e9; color:var(--green); border-left:4px solid var(--green);}
+  .formula{font-family:Consolas, monospace; font-size:.82rem; background:#1f3864; color:#dce7f5; border-radius:9px; padding:9px 12px; margin-top:6px; text-align:center;}
+
+  .tips{max-width:1180px; margin:16px auto 8px;}
+  .tips .card{font-size:.83rem; line-height:1.65;}
+  .tips b{color:var(--blue2);}
+  footer{max-width:1180px; margin:10px auto 20px; font-size:.72rem; color:var(--muted); text-align:center;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Superfície Corporal Queimada — Regra dos Nove + Reposição Volêmica</h1>
+  <p>Ferramenta de aula · Politrauma + Grande Queimado · Referência: ATLS 11ª edição (2025) · Adulto</p>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ BONECO ============ -->
+  <div class="card">
+    <h2>1 · Clique nas áreas queimadas</h2>
+    <div class="sub">Cada segmento segue a regra dos nove do adulto. Clique para marcar/desmarcar — a SCQ soma automaticamente e alimenta a calculadora ao lado.</div>
+
+    <div class="bodies">
+      <div class="bodyBox">
+        <div class="lbl">VISTA ANTERIOR</div>
+        <div class="hint">(lado E do paciente à sua direita)</div>
+        <svg viewBox="0 0 230 420" id="svgAnt">
+          <text x="52" y="14" class="sideTag">D</text>
+          <text x="172" y="14" class="sideTag">E</text>
+          <ellipse class="reg" data-r="cab_ant" cx="115" cy="42" rx="27" ry="30"/>
+          <rect class="reg" data-r="cab_ant" x="103" y="70" width="24" height="14" rx="4"/>
+          <rect class="reg" data-r="torax_ant" x="73" y="86" width="84" height="58" rx="10"/>
+          <rect class="reg" data-r="abd_ant" x="73" y="147" width="84" height="52" rx="10"/>
+          <rect class="reg" data-r="msd_ant" x="34" y="90" width="34" height="128" rx="15"/>
+          <rect class="reg" data-r="mse_ant" x="162" y="90" width="34" height="128" rx="15"/>
+          <rect class="reg" data-r="perineo" x="98" y="202" width="34" height="14" rx="6"/>
+          <rect class="reg" data-r="mid_ant" x="74" y="219" width="38" height="168" rx="15"/>
+          <rect class="reg" data-r="mie_ant" x="118" y="219" width="38" height="168" rx="15"/>
+          <text class="pct" data-t="cab_ant" x="115" y="46" text-anchor="middle">4,5%</text>
+          <text class="pct" data-t="torax_ant" x="115" y="118" text-anchor="middle">9%</text>
+          <text class="pct" data-t="abd_ant" x="115" y="176" text-anchor="middle">9%</text>
+          <text class="pct" data-t="msd_ant" x="51" y="158" text-anchor="middle">4,5%</text>
+          <text class="pct" data-t="mse_ant" x="179" y="158" text-anchor="middle">4,5%</text>
+          <text class="pct" data-t="perineo" x="115" y="212" text-anchor="middle">1%</text>
+          <text class="pct" data-t="mid_ant" x="93" y="305" text-anchor="middle">9%</text>
+          <text class="pct" data-t="mie_ant" x="137" y="305" text-anchor="middle">9%</text>
+        </svg>
+      </div>
+
+      <div class="bodyBox">
+        <div class="lbl">VISTA POSTERIOR</div>
+        <div class="hint">(lado E do paciente à sua esquerda)</div>
+        <svg viewBox="0 0 230 420" id="svgPost">
+          <text x="52" y="14" class="sideTag">E</text>
+          <text x="172" y="14" class="sideTag">D</text>
+          <ellipse class="reg" data-r="cab_post" cx="115" cy="42" rx="27" ry="30"/>
+          <rect class="reg" data-r="cab_post" x="103" y="70" width="24" height="14" rx="4"/>
+          <rect class="reg" data-r="torax_post" x="73" y="86" width="84" height="58" rx="10"/>
+          <rect class="reg" data-r="abd_post" x="73" y="147" width="84" height="66" rx="10"/>
+          <rect class="reg" data-r="mse_post" x="34" y="90" width="34" height="128" rx="15"/>
+          <rect class="reg" data-r="msd_post" x="162" y="90" width="34" height="128" rx="15"/>
+          <rect class="reg" data-r="mie_post" x="74" y="219" width="38" height="168" rx="15"/>
+          <rect class="reg" data-r="mid_post" x="118" y="219" width="38" height="168" rx="15"/>
+          <text class="pct" data-t="cab_post" x="115" y="46" text-anchor="middle">4,5%</text>
+          <text class="pct" data-t="torax_post" x="115" y="118" text-anchor="middle">9%</text>
+          <text class="pct" data-t="abd_post" x="115" y="183" text-anchor="middle">9%</text>
+          <text class="pct" data-t="mse_post" x="51" y="158" text-anchor="middle">4,5%</text>
+          <text class="pct" data-t="msd_post" x="179" y="158" text-anchor="middle">4,5%</text>
+          <text class="pct" data-t="mie_post" x="93" y="305" text-anchor="middle">9%</text>
+          <text class="pct" data-t="mid_post" x="137" y="305" text-anchor="middle">9%</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="totalBar">
+      <div class="totalNum"><b id="totalSCQ">0</b><span>% SCQ</span></div>
+      <button class="btnJoao" id="btnJoao">▶ Caso João (preset)</button>
+      <button class="btnClear" id="btnClear">Limpar</button>
+    </div>
+    <div class="chips" id="joaoNote" style="display:none">
+      <b>Caso João:</b> face anterior (4,5%) + tórax anterior (9%) + abdome anterior (9%) + MSE circunferencial (4,5% + 4,5%) = <b>31,5%</b>.
+      O guia do cenário registra <b>~36%</b> — use a diferença para discutir a imprecisão das estimativas (superestimar é o erro mais comum).
+    </div>
+  </div>
+
+  <!-- ============ CALCULADORA ============ -->
+  <div class="card">
+    <h2>2 · Calculadora de reposição (ATLS 11ª ed.)</h2>
+    <div class="sub">Taxa horária ajustada, calculada após estimar a SCQ no exame secundário.</div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="peso">Peso (kg)</label>
+        <input type="number" id="peso" value="70" min="10" max="250" step="1">
+      </div>
+      <div class="field">
+        <label for="scq">SCQ (%) — vem do boneco</label>
+        <input type="number" id="scq" value="0" min="0" max="100" step="0.5">
+      </div>
+    </div>
+    <div class="field">
+      <label for="tipo">Tipo de queimadura (adulto e idoso)</label>
+      <select id="tipo">
+        <option value="2" selected>Térmica ou química — 2 mL/kg/%SCQ</option>
+        <option value="4">Elétrica — 4 mL/kg/%SCQ</option>
+      </select>
+    </div>
+
+    <div class="formula" id="formulaTxt">Taxa ajustada = (2 mL × kg × %SCQ) ÷ 16</div>
+
+    <div class="out">
+      <div class="lab">Taxa horária ajustada (Ringer Lactato)</div>
+      <div class="big" id="taxaHora">— mL/h</div>
+    </div>
+
+    <div class="outRow">
+      <div class="miniOut">
+        <div class="v" id="vol24">—</div>
+        <div class="l">Estimativa total em 24 h (referência p/ cálculo)</div>
+      </div>
+      <div class="miniOut">
+        <div class="v" id="diurese">—</div>
+        <div class="l" id="diureseLab">Meta de diurese</div>
+      </div>
+    </div>
+
+    <div class="outRow">
+      <div class="miniOut">
+        <div class="v" id="trad8">—</div>
+        <div class="l">Fórmula tradicional: taxa nas primeiras 8 h (50% do total)</div>
+      </div>
+      <div class="miniOut">
+        <div class="v" id="trad16">—</div>
+        <div class="l">Fórmula tradicional: taxa nas 16 h seguintes</div>
+      </div>
+    </div>
+
+    <div id="alertArea"></div>
+
+    <div class="callout danger">
+      <b>Ressalva do caso João:</b> na admissão, o choque é <b>hemorrágico</b> (pelve instável + FAST positivo) — a prioridade é hemoderivados 1:1:1, TXA e controle do foco. A fórmula do queimado orienta a reposição de manutenção; <b>uma não substitui a outra</b>.
+    </div>
+  </div>
+</div>
+
+<!-- ============ DICAS ============ -->
+<div class="tips">
+  <div class="card">
+    <h2>Lembretes para a correção coletiva</h2>
+    <div class="sub"></div>
+    <b>Estimativa:</b> a palma da mão do paciente (com os dedos) ≈ 1% da SCQ · não incluir queimaduras de 1º grau · em queimaduras extensas, pode ser mais fácil contar as áreas <i>não</i> queimadas e subtrair de 100 · em crianças, a cabeça é proporcionalmente maior (usar Lund-Browder).<br>
+    <b>Reposição:</b> indicada formalmente se SCQ ≥ 20% (2º/3º graus) · sonda vesical em todo paciente em reanimação formal · titular a taxa <b>hora a hora pela diurese</b>, evitando bolus exceto se hipotensão · hipotensão = choque = reanimação inadequada.<br>
+    <b>Vigilância no João:</b> queimadura circunferencial em MSE → retirar adornos, elevar o membro e vigiar síndrome compartimental (dor desproporcional, dor à extensão passiva; perda de pulso é achado <i>tardio</i>) → escarotomia se necessário, junto ao centro de queimados.
+  </div>
+</div>
+
+<footer>Ferramenta didática — Aula Politrauma + Grande Queimado · Baseada no ATLS® 11ª edição (2025), cap. 9 (Lesões Térmicas). Não substitui julgamento clínico.</footer>
+
+<script>
+  var VALUES = {
+    cab_ant:4.5, cab_post:4.5,
+    torax_ant:9, abd_ant:9, torax_post:9, abd_post:9,
+    msd_ant:4.5, mse_ant:4.5, msd_post:4.5, mse_post:4.5,
+    mid_ant:9, mie_ant:9, mid_post:9, mie_post:9,
+    perineo:1
+  };
+  var selected = {};
+  var JOAO = ['cab_ant','torax_ant','abd_ant','mse_ant','mse_post'];
+
+  function fmt(n, dec){ return n.toLocaleString('pt-BR', {maximumFractionDigits: dec===undefined?1:dec}); }
+
+  function refreshRegions(){
+    document.querySelectorAll('.reg').forEach(function(el){
+      var r = el.getAttribute('data-r');
+      el.classList.toggle('sel', !!selected[r]);
+    });
+    document.querySelectorAll('.pct').forEach(function(el){
+      var r = el.getAttribute('data-t');
+      el.classList.toggle('on', !!selected[r]);
+    });
+    var total = 0;
+    for (var k in selected){ if(selected[k]) total += VALUES[k]; }
+    document.getElementById('totalSCQ').textContent = fmt(total);
+    document.getElementById('scq').value = total;
+    calc();
+  }
+
+  document.querySelectorAll('.reg').forEach(function(el){
+    el.addEventListener('click', function(){
+      var r = el.getAttribute('data-r');
+      selected[r] = !selected[r];
+      document.getElementById('joaoNote').style.display = 'none';
+      refreshRegions();
+    });
+  });
+
+  document.getElementById('btnJoao').addEventListener('click', function(){
+    selected = {};
+    JOAO.forEach(function(r){ selected[r] = true; });
+    refreshRegions();
+    document.getElementById('joaoNote').style.display = 'block';
+  });
+
+  document.getElementById('btnClear').addEventListener('click', function(){
+    selected = {};
+    refreshRegions();
+    document.getElementById('joaoNote').style.display = 'none';
+  });
+
+  function calc(){
+    var peso = parseFloat(document.getElementById('peso').value) || 0;
+    var scq  = parseFloat(document.getElementById('scq').value) || 0;
+    var f    = parseFloat(document.getElementById('tipo').value);
+    var eletrica = (f === 4);
+
+    document.getElementById('formulaTxt').textContent =
+      'Taxa ajustada = (' + f + ' mL × kg × %SCQ) ÷ 16';
+
+    var alertArea = document.getElementById('alertArea');
+    alertArea.innerHTML = '';
+
+    if (peso <= 0 || scq <= 0){
+      document.getElementById('taxaHora').textContent = '— mL/h';
+      document.getElementById('vol24').textContent = '—';
+      document.getElementById('trad8').textContent = '—';
+      document.getElementById('trad16').textContent = '—';
+      document.getElementById('diurese').textContent = '—';
+      return;
+    }
+
+    var total24 = f * peso * scq;
+    var taxa = total24 / 16;
+    var t8  = (total24/2) / 8;
+    var t16 = (total24/2) / 16;
+
+    document.getElementById('taxaHora').textContent = fmt(Math.round(taxa),0) + ' mL/h';
+    document.getElementById('vol24').textContent = fmt(Math.round(total24),0) + ' mL';
+    document.getElementById('trad8').textContent  = fmt(Math.round(t8),0) + ' mL/h';
+    document.getElementById('trad16').textContent = fmt(Math.round(t16),0) + ' mL/h';
+
+    if (eletrica){
+      document.getElementById('diurese').textContent = fmt(1*peso,0) + '–' + fmt(1.5*peso,0) + ' mL/h';
+      document.getElementById('diureseLab').textContent = 'Meta de diurese (elétrica: 1–1,5 mL/kg/h, até urina clara)';
+    } else {
+      document.getElementById('diurese').textContent = '30–50 mL/h';
+      document.getElementById('diureseLab').textContent = 'Meta de diurese (adulto: ≈ 0,5 mL/kg/h)';
+    }
+
+    var html = '';
+    if (scq < 20){
+      html += '<div class="callout warn"><b>SCQ ' + fmt(scq) + '% (&lt; 20%):</b> a reanimação volêmica formal do queimado é indicada para queimaduras de 2º/3º graus ≥ 20% SCQ. Abaixo disso, hidratação e analgesia conforme o quadro clínico.</div>';
+    } else {
+      html += '<div class="callout ok"><b>SCQ ≥ 20%:</b> reanimação formal indicada — sonda vesical, taxa ajustada acima e titulação <b>hora a hora pela diurese</b> (reduzir se meta atingida; bolus apenas se hipotensão).</div>';
+    }
+    if (scq >= 10 || eletrica){
+      html += '<div class="callout warn"><b>Critérios de transferência (centro de queimados):</b> este paciente preenche critérios da American Burn Association (ex.: SCQ ≥ 10%, queimadura elétrica, face/mãos/períneo/articulações, circunferenciais, trauma associado).</div>';
+    }
+    alertArea.innerHTML = html;
+  }
+
+  document.getElementById('peso').addEventListener('input', calc);
+  document.getElementById('scq').addEventListener('input', calc);
+  document.getElementById('tipo').addEventListener('change', calc);
+
+  refreshRegions();
+</script>
+</body>
+</html>
